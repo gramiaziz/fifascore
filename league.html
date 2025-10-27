@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Khaznadar League — v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#0f172a; --muted:#94a3b8; --text:#e2e8f0;
+      --brand:#22c55e; --brand-2:#3b82f6; --danger:#ef4444; --gold:#f59e0b;
+      --card:#111827; --line:#1f2937; --ok:#16a34a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.45 system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      color:var(--text);
+      
+      background:radial-gradient(1200px 600px at 20% -10%, #123,#000),
+                         linear-gradient(180deg,#020617, #0a0f1f);
+    }
+    .container{max-width:1100px; margin-inline:auto; padding:24px}
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px;
+    }
+    .title{display:flex; align-items:center; gap:14px}
+    .logo{width:56px; height:56px; border-radius:14px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid; place-items:center; font-weight:800; color:#06121a; box-shadow:0 10px 30px #22c55e33}
+    h1{margin:0; font-size:28px; letter-spacing:0.5px}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    button, .btn{
+      border:1px solid var(--line); background:linear-gradient(180deg,#111827,#0b1020);
+      color:var(--text); padding:10px 14px; border-radius:10px; cursor:pointer;
+      transition:transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover{transform:translateY(-1px); border-color:#2b3445}
+    button.primary{background:linear-gradient(180deg,#14532d,#064e3b); border-color:#1b3e2e}
+    button.warn{background:linear-gradient(180deg,#3b0a0a,#220707); border-color:#4c1515}
+    button.alt{background:linear-gradient(180deg,#0b284a,#081a31); border-color:#123456}
+    .grid{display:grid; gap:16px}
+    @media(min-width:920px){ .grid{grid-template-columns:420px 1fr} }
+
+    .card{background:linear-gradient(180deg,#0f172a,#0b1220); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 8px 30px #00000044}
+    .card h2{margin:4px 0 12px 0; font-size:18px; color:#dbeafe}
+    .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    label{color:var(--muted); font-size:14px}
+
+    input[type="number"], input[type="text"]{
+      width:100%; max-width:100px; padding:10px 12px; border-radius:10px;
+      border:1px solid var(--line); background:#0a1222; color:var(--text);
+      outline:none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus{border-color:#37506b}
+
+    .matches{display:grid; gap:10px}
+    .match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0b1220, #0a101b);
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vs {
+  flex: 0 0 40px;
+  text-align: center;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.match input[type="number"] {
+  width: 60px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: #0a1222;
+  color: var(--text);
+}
+
+    .team b{font-size:15px}
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px; border-bottom:1px solid var(--line); text-align:center}
+    th{color:#bfd0ff; font-weight:600; background:#0b1220; position:sticky; top:0}
+    tr.leader td{background:#0a2212}
+    tr.last td{background:#210a0a}
+    .pill{padding:4px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line)}
+    .pill.good{background:#052814; color:#b8f3ce}
+    .pill.bad{background:#2a0b0b; color:#fbb}
+    .muted{color:var(--muted)}
+    .tiny{font-size:12px}
+    .history{max-height:260px; overflow:auto; border-radius:12px; border:1px solid var(--line)}
+    .flex{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .grow{flex:1}
+    .center{display:flex; justify-content:center}
+    .toast{position:fixed; right:16px; bottom:16px; background:#0b2d12; border:1px solid #164b27; color:#defee7; padding:12px 14px; border-radius:12px; box-shadow:0 8px 24px #0006; opacity:0; transform:translateY(10px); transition:all .25s}
+    .toast.show{opacity:1; transform:none}
+    .danger{color:#fecaca}
+    details{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#0b1220}
+    summary{cursor:pointer; color:#d1e7ff}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+     <div class="logo">
+  <img src="champ.png" alt="League Logo" style="height:40px; width:auto;" />
+</div>
+
+        <div>
+          <h1>khaznadar League</h1>
+          <div class="muted tiny">FIFA 1v1 — 3 players, round-robin (3 matches / day)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="exportCsvBtn" class="alt">Export CSV</button>
+        <button id="exportJsonBtn" class="alt">Export JSON</button>
+        <label class="btn" for="importFile">Import/Resume<input id="importFile" type="file" accept=".json" hidden></label>
+        <button id="resetBtn" class="warn">Full Reset</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Setup / Controls -->
+      <section class="card">
+        <h2>Setup</h2>
+        <div class="row">
+          <label class="grow">Matchdays
+            <input id="numDays" type="number" min="1" step="1" placeholder="e.g. 5" />
+          </label>
+          <label class="grow">Player 1
+            <input id="p1" type="text" placeholder="Aziz" />
+          </label>
+          <label class="grow">Player 2
+            <input id="p2" type="text" placeholder="Talel" />
+          </label>
+          <label class="grow">Player 3
+            <input id="p3" type="text" placeholder="Dhia" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="startBtn" class="primary">Start / Resume</button>
+          <div class="muted tiny" id="resumeHint"></div>
+        </div>
+      </section>
+
+      <!-- Match entry -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Match Day <span id="dayLabel">–</span></h2>
+          <div class="muted tiny">Enter scores → press “Save Day”</div>
+        </div>
+        <div class="matches" id="matches"></div>
+        <div class="row" style="justify-content:space-between; margin-top:10px">
+          <div class="muted tiny" id="validationText"></div>
+          <div class="row">
+            <button id="clearBtn">Clear</button>
+            <button id="saveDayBtn" class="primary" >Save Day</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>League Table</h2>
+          <div class="muted tiny">Sorted: Pts → GD → GF → W → H2H(today) → Name</div>
+        </div>
+        <div class="tablewrap">
+          <table id="table">
+            <thead>
+              <tr>
+                <th>#</th><th>Team</th><th>Pts</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="card">
+        <h2>Results History</h2>
+        <div class="history" id="history"></div>
+        <details style="margin-top:10px">
+          <summary>Top stats</summary>
+          <div class="row" style="margin-top:8px">
+            <div id="statTopAttack" class="pill good">Top attack: —</div>
+            <div id="statBestGD" class="pill good">Best GD: —</div>
+            <div id="statStingiest" class="pill good">Least GA: —</div>
+            <div id="statBiggestWin" class="pill">Biggest win: —</div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  // ====== State & Persistence ======
+  const VERSION = 2;
+  const storeKey = 'zal_state_v2';
+
+  const defaultPlayers = ['Aziz','Talel','Dhia'];
+  const defaultState = () => ({
+    version: VERSION,
+    players: [...defaultPlayers],       // fixed order for fixtures
+    table: [                            // standings independent of players array order
+      { name:'Aziz', pts:0,w:0,d:0,l:0,gf:0,ga:0, form:[] },
+      { name:'Talel',pts:0,w:0,d:0,l:0,gf:0,ga:0, form:[] },
+      { name:'Dhia', pts:0,w:0,d:0,l:0,gf:0,ga:0, form:[] },
+    ],
+    day: 1,
+    totalDays: 0,
+    history: [] // array of {day, matches:[{home,away,hs,as}]}
+  });
+
+  let state = load() || defaultState();
+
+  function save(){ localStorage.setItem(storeKey, JSON.stringify(state)); }
+  function load(){
+    try{
+      const raw = localStorage.getItem(storeKey);
+      if(!raw) return null;
+      const st = JSON.parse(raw);
+      if(st.version !== VERSION) return null;
+      return st;
+    }catch{ return null; }
+  }
+  function resetAll(){
+    localStorage.removeItem(storeKey);
+    state = defaultState();
+    paintAll();
+    toast('All data cleared.');
+  }
+
+  // ====== Utilities ======
+  const $ = sel => document.querySelector(sel);
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if(cls) x.className = cls; if(text!=null) x.textContent=text; return x; }
+  const byName = name => state.table.find(t=>t.name===name);
+
+  function gd(team){ return team.gf - team.ga; }
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+
+  function toast(msg, ok=true){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.style.background = ok ? '#0b2d12' : '#3b0a0a';
+    t.style.borderColor = ok ? '#164b27' : '#4b1515';
+    t.classList.add('show');
+    setTimeout(()=> t.classList.remove('show'), 2200);
+  }
+
+  // ====== Fixtures (3 players, 3 matches) ======
+  // Keep players fixed for pairing consistency.
+  function todayFixtures(){
+    const [A,B,C] = state.players;
+    return [
+      { home:A, away:B },
+      { home:B, away:C },
+      { home:C, away:A },
+    ];
+  }
+
+  // ====== Points & Table updates ======
+  function applyMatch(home, away, hs, as){
+    const th = byName(home), ta = byName(away);
+    th.gf += hs; th.ga += as;
+    ta.gf += as; ta.ga += hs;
+
+    if(hs>as){ th.pts+=3; th.w++; ta.l++; th.form.push('W'); ta.form.push('L'); }
+    else if(hs<as){ ta.pts+=3; ta.w++; th.l++; th.form.push('L'); ta.form.push('W'); }
+    else { th.pts+=1; ta.pts+=1; th.d++; ta.d++; th.form.push('D'); ta.form.push('D'); }
+  }
+
+  function sortTable(extraH2H = []){
+    // extraH2H: array of {name, pointsToday} for tie-break within same day
+    const todayPts = new Map(extraH2H.map(x=>[x.name, x.pts]));
+    const t = clone(state.table);
+    t.sort((a,b)=>{
+      if(b.pts!==a.pts) return b.pts-a.pts;
+      const gdDiff = gd(b)-gd(a); if(gdDiff) return gdDiff;
+      if(b.gf!==a.gf) return b.gf-a.gf;
+      if(b.w !==a.w) return b.w -a.w;
+      // simple head-to-head of today if present
+      const h2ha=(todayPts.get(a.name)||0), h2hb=(todayPts.get(b.name)||0);
+      if(h2hb!==h2ha) return h2hb-h2ha;
+      return a.name.localeCompare(b.name);
+    });
+    return t;
+  }
+
+  // ====== Rendering ======
+  function paintSetup(){
+    $('#numDays').value = state.totalDays || '';
+    $('#p1').value = state.players[0];
+    $('#p2').value = state.players[1];
+    $('#p3').value = state.players[2];
+    $('#resumeHint').textContent = state.history.length>0 ? `Resuming: Day ${state.day} / ${state.totalDays}` : '';
+  }
+
+  function paintMatches(){
+    $('#dayLabel').textContent = state.totalDays ? `${state.day} / ${state.totalDays}` : '–';
+    const wraps = $('#matches');
+    wraps.innerHTML = '';
+    const fixtures = todayFixtures();
+
+    fixtures.forEach((m, i)=>{
+      const row = el('div','match');
+      const left  = el('div','team'); left.append(el('b','',m.home));
+      const right = el('div','team'); right.append(el('b','',m.away));
+      const vs = el('div','vs','vs');
+      const hs = el('input'); hs.type='number'; hs.min=0; hs.step=1; hs.placeholder='0'; hs.id=`hs${i}`;
+      const as = el('input'); as.type='number'; as.min=0; as.step=1; as.placeholder='0'; as.id=`as${i}`;
+
+      // Enter key → next input / save
+      [hs,as].forEach(inp=>{
+        inp.addEventListener('keydown', e=>{
+          if(e.key==='Enter'){
+            const order=[...document.querySelectorAll('#matches input')];
+            const idx = order.indexOf(inp);
+            const next = order[idx+1];
+            next ? next.focus() : $('#saveDayBtn').focus();
+          }
+        })
+      });
+
+      left.append(hs);
+right.prepend(as);
+row.append(left, vs, right);
+      wraps.append(row);
+    });
+  }
+
+  function paintTable(extraH2H=[]){
+    const t = sortTable(extraH2H);
+    const tb = $('#tbody'); tb.innerHTML='';
+    t.forEach((team, idx)=>{
+      const tr = el('tr');
+      if(idx===0) tr.classList.add('leader');
+      if(idx===t.length-1) tr.classList.add('last');
+      tr.innerHTML = `
+        <td>${idx+1}</td>
+        <td style="text-align:left">${team.name}</td>
+        <td><b>${team.pts}</b></td>
+        <td>${team.w}</td>
+        <td>${team.d}</td>
+        <td>${team.l}</td>
+        <td>${team.gf}</td>
+        <td>${team.ga}</td>
+        <td><span class="pill ${gd(team)>=0?'good':'bad'}">${gd(team)}</span></td>
+      `;
+      tb.append(tr);
+    });
+  }
+
+  function paintHistory(){
+    const box = $('#history');
+    if(state.history.length===0){ box.innerHTML = `<div class="muted" style="padding:10px">No results yet.</div>`; return; }
+    box.innerHTML='';
+    state.history.slice().reverse().forEach(day=>{
+      const card = el('div','', '');
+      const title = el('div','muted', `Day ${day.day}`);
+      title.style.padding='8px 10px';
+      title.style.borderBottom='1px solid var(--line)';
+      card.append(title);
+      day.matches.forEach(m=>{
+        const row = el('div','flex','');
+        row.style.padding='8px 10px';
+        row.innerHTML = `<div class="grow">${m.home} ${m.hs} – ${m.as} ${m.away}</div>`;
+        card.append(row);
+      });
+      box.append(card);
+    });
+  }
+
+  function paintStats(){
+    const t = sortTable();
+    const topAttack = t.slice().sort((a,b)=>b.gf-a.gf)[0];
+    const bestGD = t.slice().sort((a,b)=>(gd(b)-gd(a)))[0];
+    const stingiest = t.slice().sort((a,b)=>a.ga-b.ga)[0];
+
+    // biggest win from history
+    let bw = null;
+    state.history.forEach(d=>{
+      d.matches.forEach(m=>{
+        const diff = Math.abs(m.hs-m.as);
+        if(!bw || diff>bw.diff){
+          bw = { diff, text: `${m.home} ${m.hs}–${m.as} ${m.away} (Day ${d.day})` };
+        }
+      })
+    });
+
+    $('#statTopAttack').textContent = topAttack ? `Top attack: ${topAttack.name} (${topAttack.gf} GF)` : 'Top attack: —';
+    $('#statBestGD').textContent   = bestGD ? `Best GD: ${bestGD.name} (${gd(bestGD)})` : 'Best GD: —';
+    $('#statStingiest').textContent= stingiest ? `Least GA: ${stingiest.name} (${stingiest.ga})` : 'Least GA: —';
+    $('#statBiggestWin').textContent= bw ? `Biggest win: ${bw.text}` : 'Biggest win: —';
+  }
+
+  function paintAll(){
+    paintSetup();
+    paintMatches();
+    paintTable();
+    paintHistory();
+    paintStats();
+  }
+
+  // ====== Validation & Day Save ======
+  function readScores(){
+    const fixtures = todayFixtures();
+    const inputs = fixtures.map((m, i)=>{
+      const hs = parseInt($('#hs'+i).value,10);
+      const as = parseInt($('#as'+i).value,10);
+      return { ...m, hs: isNaN(hs)?null:hs, as: isNaN(as)?null:as };
+    });
+    return inputs;
+  }
+
+  function validateScores(matches){
+    for(const m of matches){
+      if(m.hs==null || m.as==null) return 'All scores are required.';
+      if(m.hs<0 || m.as<0) return 'Scores cannot be negative.';
+      if(!Number.isInteger(m.hs) || !Number.isInteger(m.as)) return 'Scores must be integers.';
+      if(m.hs>50 || m.as>50) return 'Let’s be serious 😅 (max 50).';
+    }
+    return '';
+  }
+
+  function clearInputs(){
+    document.querySelectorAll('#matches input').forEach(i=> i.value = '');
+    $('#validationText').textContent = '';
+  }
+
+  function saveDay(){
+    if(!state.totalDays || state.day>state.totalDays){
+      toast('Set matchdays in Setup first.', false); return;
+    }
+    const matches = readScores();
+    const err = validateScores(matches);
+    if(err){ $('#validationText').textContent = err; toast(err, false); return; }
+
+    // Per-day points for H2H tie-break today
+    const todayPts = state.players.map(name=>({name, pts:0}));
+
+    // Apply matches
+    matches.forEach(m=>{
+      const pre = clone(state.table);
+      applyMatch(m.home, m.away, m.hs, m.as);
+      // award temp points for H2H today
+      if(m.hs>m.as) todayPts.find(x=>x.name===m.home).pts += 3;
+      else if(m.as>m.hs) todayPts.find(x=>x.name===m.away).pts += 3;
+      else { todayPts.find(x=>x.name===m.home).pts += 1; todayPts.find(x=>x.name===m.away).pts += 1; }
+    });
+
+    // Push history
+    state.history.push({ day: state.day, matches: matches.map(m=>({home:m.home, away:m.away, hs:m.hs, as:m.as})) });
+
+    // Feedback: who’s last (after the day)
+    const sorted = sortTable(todayPts);
+    const leader = sorted[0].name;
+    const last = sorted[sorted.length-1].name;
+
+    if(state.day === state.totalDays){
+      toast(`League finished! Winner: ${leader}`);
+    }else{
+      toast(`Day ${state.day} saved. Leader: ${leader} — Last: ${last}`);
+    }
+
+    // Advance day or finish
+    if(state.day >= state.totalDays){
+      // finished → keep table; they can export/reset
+    }else{
+      state.day += 1;
+    }
+
+    save();
+    paintAll();
+    clearInputs();
+  }
+
+  // ====== Export / Import ======
+  function exportCSV(){
+    const lines = [
+      'Team,Points,Wins,Draws,Losses,GF,GA,GD',
+      ...sortTable().map(t=> `${t.name},${t.pts},${t.w},${t.d},${t.l},${t.gf},${t.ga},${gd(t)}`)
+    ];
+    const winner = sortTable()[0]?.name || '';
+    lines.push('', `Winner,${winner}`);
+    downloadBlob(lines.join('\n'), 'league_scores.csv', 'text/csv');
+  }
+  function exportJSON(){
+    downloadBlob(JSON.stringify(state,null,2), 'league_state.json', 'application/json');
+  }
+  function downloadBlob(text, name, type){
+    const blob = new Blob([text], {type});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  async function importJSON(file){
+    try{
+      const txt = await file.text();
+      const obj = JSON.parse(txt);
+      if(!obj || !Array.isArray(obj.players) || !Array.isArray(obj.table)) throw 0;
+      state = obj; state.version = VERSION; save(); paintAll();
+      toast('Imported & resumed.');
+    }catch{
+      toast('Invalid JSON file.', false);
+    }
+  }
+
+  // ====== Events ======
+  $('#startBtn').addEventListener('click', ()=>{
+    // initialize if empty
+    const nd = parseInt($('#numDays').value,10);
+    const p1 = $('#p1').value.trim() || defaultPlayers[0];
+    const p2 = $('#p2').value.trim() || defaultPlayers[1];
+    const p3 = $('#p3').value.trim() || defaultPlayers[2];
+
+    if(!state.history.length){ // new league
+      if(!nd || nd<1){ toast('Please set matchdays ≥ 1.', false); return; }
+      state = defaultState();
+      state.players = [p1,p2,p3];
+      state.table = state.players.map(n=>({name:n, pts:0,w:0,d:0,l:0,gf:0,ga:0, form:[]}));
+      state.totalDays = nd;
+      state.day = 1;
+      save();
+      toast('League created.');
+    }else{
+      // allow renaming during an ongoing league only if nothing has been played
+      if(state.history.length===0){
+        state.players=[p1,p2,p3];
+        state.table.forEach((t,i)=>t.name=state.players[i]);
+      }
+      if(nd && nd>=state.day){ state.totalDays = nd; }
+      save();
+      toast('Resumed.');
+    }
+    paintAll();
+  });
+
+  $('#saveDayBtn').addEventListener('click', saveDay);
+  $('#clearBtn').addEventListener('click', clearInputs);
+  $('#resetBtn').addEventListener('click', ()=>{
+    if(confirm('Reset EVERYTHING (table & history)?')) resetAll();
+  });
+  $('#exportCsvBtn').addEventListener('click', exportCSV);
+  $('#exportJsonBtn').addEventListener('click', exportJSON);
+  $('#importFile').addEventListener('change', e=>{
+    const f = e.target.files?.[0]; if(f) importJSON(f);
+    e.target.value='';
+  });
+
+  // ====== First paint ======
+  paintAll();
+  </script>
+</body>
+</html>
